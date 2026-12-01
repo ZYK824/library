@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>书迹 - 登录</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+        /* 背景装饰 */
+        body::before {
+            content: "";
+            position: absolute;
+            width: 600px; height: 600px;
+            background: radial-gradient(circle, rgba(212,175,55,0.15) 0%, transparent 70%);
+            top: -200px; left: -200px;
+            border-radius: 50%;
+        }
+        body::after {
+            content: "";
+            position: absolute;
+            width: 500px; height: 500px;
+            background: radial-gradient(circle, rgba(212,175,55,0.1) 0%, transparent 70%);
+            bottom: -150px; right: -150px;
+            border-radius: 50%;
+        }
+        .card {
+            position: relative;
+            z-index: 1;
+            width: 420px;
+            background: rgba(255,255,255,0.05);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 20px;
+            padding: 48px 40px;
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5);
+        }
+        .brand {
+            text-align: center;
+            margin-bottom: 36px;
+        }
+        .brand-icon {
+            width: 64px; height: 64px;
+            margin: 0 auto 16px;
+            background: linear-gradient(135deg, #d4af37, #f5e6a3);
+            border-radius: 16px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 32px;
+            box-shadow: 0 8px 24px rgba(212,175,55,0.4);
+        }
+        .brand h1 {
+            color: #fff;
+            font-size: 28px;
+            letter-spacing: 4px;
+            margin-bottom: 8px;
+        }
+        .brand p {
+            color: rgba(255,255,255,0.5);
+            font-size: 13px;
+            letter-spacing: 2px;
+        }
+        /* Tab切换 */
+        .tabs {
+            display: flex;
+            background: rgba(255,255,255,0.05);
+            border-radius: 12px;
+            padding: 4px;
+            margin-bottom: 28px;
+        }
+        .tab-btn {
+            flex: 1;
+            padding: 12px;
+            background: transparent;
+            border: none;
+            border-radius: 10px;
+            color: rgba(255,255,255,0.5);
+            font-size: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .tab-btn.active {
+            background: linear-gradient(135deg, #d4af37, #c9a227);
+            color: #1a1a2e;
+            font-weight: 600;
+            box-shadow: 0 4px 12px rgba(212,175,55,0.3);
+        }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        /* 表单 */
+        .form-group { margin-bottom: 20px; }
+        .form-group label {
+            display: block;
+            color: rgba(255,255,255,0.7);
+            font-size: 13px;
+            margin-bottom: 8px;
+            letter-spacing: 1px;
+        }
+        .form-group input {
+            width: 100%;
+            padding: 14px 18px;
+            background: rgba(255,255,255,0.06);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 10px;
+            color: #fff;
+            font-size: 15px;
+            outline: none;
+            transition: all 0.3s;
+        }
+        .form-group input:focus {
+            border-color: #d4af37;
+            background: rgba(255,255,255,0.08);
+            box-shadow: 0 0 0 3px rgba(212,175,55,0.15);
+        }
+        .form-group input::placeholder {
+            color: rgba(255,255,255,0.3);
+        }
+        .submit-btn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #d4af37, #c9a227);
+            border: none;
+            border-radius: 10px;
+            color: #1a1a2e;
+            font-size: 16px;
+            font-weight: 600;
+            letter-spacing: 2px;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 8px;
+        }
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(212,175,55,0.4);
+        }
+        .submit-btn:active { transform: translateY(0); }
+        /* 提示消息 */
+        .msg {
+            margin-top: 16px;
+            padding: 12px 14px;
+            border-radius: 10px;
+            font-size: 13px;
+            display: none;
+        }
+        .msg.error {
+            display: block;
+            background: rgba(231,76,60,0.15);
+            border: 1px solid rgba(231,76,60,0.3);
+            color: #e74c3c;
+        }
+        .msg.success {
+            display: block;
+            background: rgba(46,204,113,0.15);
+            border: 1px solid rgba(46,204,113,0.3);
+            color: #2ecc71;
+        }
+        .footer {
+            text-align: center;
+            margin-top: 28px;
+            color: rgba(255,255,255,0.3);
+            font-size: 12px;
+            letter-spacing: 1px;
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <div class="brand">
+            <div class="brand-icon">📖</div>
+            <h1>书 迹</h1>
+            <p>读过的书会淡，这份记录把它留下来</p>
+        </div>
+
+        <div class="tabs">
+            <button class="tab-btn active" data-tab="login">登 录</button>
+            <button class="tab-btn" data-tab="register">注 册</button>
+        </div>
+
+        <!-- 登录 -->
+        <div class="tab-content active" id="login">
+            <div class="form-group">
+                <label>用户名</label>
+                <input type="text" id="login-username" placeholder="请输入用户名" autocomplete="off">
+            </div>
+            <div class="form-group">
+                <label>密码</label>
+                <input type="password" id="login-password" placeholder="请输入密码">
+            </div>
+            <button class="submit-btn" onclick="login()">登 录</button>
+            <div class="msg" id="login-msg"></div>
+        </div>
+
+        <!-- 注册 -->
+        <div class="tab-content" id="register">
+            <div class="form-group">
+                <label>用户名</label>
+                <input type="text" id="reg-username" placeholder="2-20个字符" autocomplete="off">
+            </div>
+            <div class="form-group">
+                <label>密码</label>
+                <input type="password" id="reg-password" placeholder="6-20个字符">
+            </div>
+            <button class="submit-btn" onclick="register()">注 册</button>
+            <div class="msg" id="reg-msg"></div>
+        </div>
+
+        <div class="footer">BOOK TRACE · 书迹 v1.0</div>
+    </div>
+
+    <script>
+        const API = "http://127.0.0.1:8000";
+
+        // Tab切换
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                btn.classList.add('active');
+                document.getElementById(btn.dataset.tab).classList.add('active');
+                // 清空消息
+                document.querySelectorAll('.msg').forEach(m => m.className = 'msg');
+            });
+        });
+
+        function showMsg(elId, text, type) {
+            const el = document.getElementById(elId);
+            el.textContent = text;
+            el.className = 'msg ' + type;
+            setTimeout(() => { el.className = 'msg'; }, 3000);
+        }
+
+        async function login() {
+            const username = document.getElementById('login-username').value.trim();
+            const password = document.getElementById('login-password').value.trim();
+            if (!username || !password) {
+                showMsg('login-msg', '请填写完整信息', 'error');
+                return;
+            }
+            try {
+                const res = await fetch(`${API}/user/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+                const data = await res.json();
+                if (res.ok) {
+                    localStorage.setItem('user_id', data.data.user_id);
+                    localStorage.setItem('username', data.data.username);
+                    window.location.href = 'index.html';
+                } else {
+                    showMsg('login-msg', data.detail || '登录失败', 'error');
+                }
+            } catch (e) {
+                showMsg('login-msg', '网络错误，请检查后端服务', 'error');
+            }
+        }
+
+        async function register() {
+            const username = document.getElementById('reg-username').value.trim();
+            const password = document.getElementById('reg-password').value.trim();
+            if (!username || !password) {
+                showMsg('reg-msg', '请填写完整信息', 'error');
+                return;
+            }
+            try {
+                const res = await fetch(`${API}/user/register`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+                const data = await res.json();
+                if (res.ok) {
+                    showMsg('reg-msg', '注册成功，请登录', 'success');
+                    setTimeout(() => {
+                        document.querySelector('.tab-btn[data-tab="login"]').click();
+                    }, 1000);
+                } else {
+                    showMsg('reg-msg', data.detail || '注册失败', 'error');
+                }
+            } catch (e) {
+                showMsg('reg-msg', '网络错误，请检查后端服务', 'error');
+            }
+        }
+
+        // Enter键提交
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                if (document.getElementById('login').classList.contains('active')) login();
+                else register();
+            }
+        });
+    </script>
+</body>
+</html>

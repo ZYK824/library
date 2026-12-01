@@ -1,0 +1,1219 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>书迹 - 我的书单</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+            background: #f7f5f0;
+            min-height: 100vh;
+            color: #2c2c2c;
+        }
+        /* 顶部导航 */
+        .navbar {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            padding: 16px 40px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 20px rgba(0,0,0,0.15);
+        }
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .brand-icon {
+            width: 40px; height: 40px;
+            background: linear-gradient(135deg, #d4af37, #f5e6a3);
+            border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 22px;
+        }
+        .brand-text h1 {
+            color: #fff;
+            font-size: 20px;
+            letter-spacing: 3px;
+        }
+        .brand-text p {
+            color: rgba(255,255,255,0.4);
+            font-size: 11px;
+            letter-spacing: 1px;
+        }
+        .user-area {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        .user-info {
+            color: rgba(255,255,255,0.7);
+            font-size: 14px;
+        }
+        .user-info span { color: #d4af37; font-weight: 600; }
+        .logout-btn {
+            padding: 8px 20px;
+            background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.15);
+            border-radius: 8px;
+            color: rgba(255,255,255,0.7);
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .logout-btn:hover {
+            background: rgba(255,255,255,0.15);
+            color: #fff;
+        }
+        /* 容器 */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px;
+        }
+        .page-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 32px;
+        }
+        .page-title h2 {
+            font-size: 28px;
+            color: #1a1a2e;
+            margin-bottom: 6px;
+        }
+        .page-title p {
+            color: #888;
+            font-size: 14px;
+        }
+        .book-count {
+            display: inline-block;
+            background: linear-gradient(135deg, #d4af37, #c9a227);
+            color: #1a1a2e;
+            font-size: 13px;
+            font-weight: 600;
+            padding: 4px 12px;
+            border-radius: 20px;
+            margin-left: 10px;
+        }
+        .add-btn {
+            padding: 14px 32px;
+            background: linear-gradient(135deg, #d4af37, #c9a227);
+            border: none;
+            border-radius: 12px;
+            color: #1a1a2e;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(212,175,55,0.35);
+        }
+        .add-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(212,175,55,0.5);
+        }
+        .add-btn:active { transform: translateY(0); }
+        /* 空状态 */
+        .empty {
+            text-align: center;
+            padding: 80px 20px;
+            color: #999;
+        }
+        .empty-icon {
+            font-size: 72px;
+            margin-bottom: 24px;
+            opacity: 0.5;
+        }
+        .empty h3 {
+            font-size: 22px;
+            color: #666;
+            margin-bottom: 10px;
+        }
+        .empty p { font-size: 14px; }
+        /* 书籍网格 */
+        .books-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 28px;
+        }
+        .book-card {
+            background: #fff;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+            position: relative;
+        }
+        .book-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 16px 40px rgba(0,0,0,0.12);
+        }
+        .poster-wrap {
+            aspect-ratio: 3 / 4;
+            overflow: hidden;
+            background: linear-gradient(135deg, #e8e4dc, #d4cfc5);
+            position: relative;
+        }
+        .poster-wrap img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.4s;
+        }
+        .book-card:hover .poster-wrap img {
+            transform: scale(1.05);
+        }
+        .poster-placeholder {
+            width: 100%; height: 100%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 56px;
+            color: rgba(0,0,0,0.15);
+        }
+        .book-info {
+            padding: 16px 18px 12px;
+        }
+        .book-title {
+            font-size: 15px;
+            font-weight: 600;
+            color: #1a1a2e;
+            margin-bottom: 6px;
+            line-height: 1.4;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        .book-author {
+            font-size: 13px;
+            color: #888;
+            margin-bottom: 12px;
+        }
+        .card-actions {
+            display: flex;
+            border-top: 1px solid #f0ede5;
+            opacity: 0;
+            max-height: 0;
+            overflow: hidden;
+            transition: opacity 0.25s ease, max-height 0.25s ease;
+        }
+        .book-card:hover .card-actions {
+            opacity: 1;
+            max-height: 60px;
+        }
+        .card-actions button {
+            flex: 1;
+            padding: 12px 0;
+            border: none;
+            background: transparent;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: inherit;
+        }
+        .btn-edit {
+            color: #1a73e8;
+            border-right: 1px solid #f0ede5;
+        }
+        .btn-edit:hover { background: #e8f0fe; }
+        .btn-delete {
+            color: #e74c3c;
+        }
+        .btn-delete:hover { background: #fdecea; }
+        /* 模态框 */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.5);
+            backdrop-filter: blur(4px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 200;
+            animation: fadeIn 0.2s ease;
+        }
+        .modal-overlay.show {
+            display: flex;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        @keyframes slideUp {
+            from { transform: translateY(20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        .modal {
+            background: #fff;
+            border-radius: 20px;
+            width: 480px;
+            max-width: 92vw;
+            max-height: 90vh;
+            overflow-y: auto;
+            animation: slideUp 0.3s ease;
+        }
+        .modal-header {
+            padding: 24px 28px 0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .modal-header h3 {
+            font-size: 20px;
+            color: #1a1a2e;
+        }
+        .modal-close {
+            width: 32px; height: 32px;
+            border: none;
+            background: #f5f5f5;
+            border-radius: 8px;
+            font-size: 18px;
+            cursor: pointer;
+            color: #888;
+            transition: all 0.2s;
+        }
+        .modal-close:hover { background: #eee; color: #333; }
+        .modal-body { padding: 24px 28px 28px; }
+        .form-group { margin-bottom: 20px; }
+        .form-group label {
+            display: block;
+            font-size: 13px;
+            color: #555;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+        .form-group input[type="text"] {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 14px;
+            outline: none;
+            transition: all 0.2s;
+            font-family: inherit;
+        }
+        .form-group input[type="text"]:focus {
+            border-color: #d4af37;
+            box-shadow: 0 0 0 3px rgba(212,175,55,0.15);
+        }
+        /* 封面区域 */
+        .poster-section {
+            display: flex;
+            gap: 16px;
+            align-items: flex-start;
+        }
+        .poster-preview {
+            width: 100px; height: 133px;
+            border-radius: 10px;
+            background: #f0eee8;
+            overflow: hidden;
+            flex-shrink: 0;
+            border: 1px dashed #ddd;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 32px;
+            color: #bbb;
+        }
+        .poster-preview img {
+            width: 100%; height: 100%;
+            object-fit: cover;
+        }
+        .poster-inputs {
+            flex: 1;
+        }
+        .upload-label {
+            display: inline-block;
+            padding: 10px 18px;
+            background: #f7f5f0;
+            border: 1px solid #e0dcd0;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 13px;
+            color: #555;
+            transition: all 0.2s;
+            margin-bottom: 10px;
+        }
+        .upload-label:hover {
+            background: #f0ede5;
+            border-color: #d4af37;
+            color: #1a1a2e;
+        }
+        .upload-label input { display: none; }
+        .or-text {
+            font-size: 12px;
+            color: #aaa;
+            margin: 8px 0;
+        }
+        .modal-footer {
+            display: flex;
+            gap: 12px;
+            padding-top: 8px;
+        }
+        .btn-cancel {
+            flex: 1;
+            padding: 14px;
+            background: #f5f5f5;
+            border: none;
+            border-radius: 10px;
+            color: #666;
+            font-size: 15px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .btn-cancel:hover { background: #eee; }
+        .btn-save {
+            flex: 1;
+            padding: 14px;
+            background: linear-gradient(135deg, #d4af37, #c9a227);
+            border: none;
+            border-radius: 10px;
+            color: #1a1a2e;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .btn-save:hover {
+            box-shadow: 0 4px 15px rgba(212,175,55,0.4);
+        }
+        .toast {
+            position: fixed;
+            top: 90px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-20px);
+            padding: 14px 28px;
+            border-radius: 12px;
+            font-size: 14px;
+            z-index: 300;
+            opacity: 0;
+            transition: all 0.3s;
+            pointer-events: none;
+        }
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+        .toast.success {
+            background: #2ecc71;
+            color: #fff;
+            box-shadow: 0 4px 20px rgba(46,204,113,0.4);
+        }
+        .toast.error {
+            background: #e74c3c;
+            color: #fff;
+            box-shadow: 0 4px 20px rgba(231,76,60,0.4);
+        }
+        /* 确认对话框 */
+        .confirm-dialog {
+            text-align: center;
+            padding: 8px 0 4px;
+        }
+        .confirm-icon {
+            width: 56px; height: 56px;
+            background: rgba(231,76,60,0.1);
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 28px;
+            margin: 0 auto 16px;
+        }
+        .confirm-dialog h4 {
+            font-size: 17px;
+            color: #1a1a2e;
+            margin-bottom: 8px;
+        }
+        .confirm-dialog p {
+            color: #888;
+            font-size: 14px;
+            margin-bottom: 24px;
+        }
+        .btn-danger {
+            flex: 1;
+            padding: 14px;
+            background: #e74c3c;
+            border: none;
+            border-radius: 10px;
+            color: #fff;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .btn-danger:hover { background: #c0392b; }
+        /* 书籍详情 */
+        .detail-book {
+            display: flex;
+            gap: 20px;
+            padding-bottom: 22px;
+            border-bottom: 1px dashed #e8e4dc;
+            margin-bottom: 22px;
+        }
+        .detail-poster {
+            width: 108px; height: 144px;
+            flex-shrink: 0;
+            border-radius: 12px;
+            overflow: hidden;
+            background: linear-gradient(135deg, #e8e4dc, #d4cfc5);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 40px;
+            color: rgba(0,0,0,0.15);
+            box-shadow: 0 6px 18px rgba(0,0,0,0.12);
+        }
+        .detail-poster img {
+            width: 100%; height: 100%;
+            object-fit: cover;
+        }
+        .detail-meta {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            min-width: 0;
+        }
+        .detail-meta h4 {
+            font-size: 20px;
+            color: #1a1a2e;
+            line-height: 1.4;
+            margin-bottom: 10px;
+            word-break: break-word;
+        }
+        .detail-meta p {
+            font-size: 14px;
+            color: #888;
+        }
+        /* 摘抄区 */
+        .excerpt-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 14px;
+        }
+        .excerpt-head span:first-child {
+            font-size: 14px;
+            font-weight: 600;
+            color: #1a1a2e;
+            letter-spacing: 1px;
+        }
+        .excerpt-counter {
+            font-size: 12px;
+            color: #aaa;
+        }
+        .excerpt-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            max-height: 300px;
+            overflow-y: auto;
+            padding-right: 4px;
+        }
+        .excerpt-list::-webkit-scrollbar { width: 5px; }
+        .excerpt-list::-webkit-scrollbar-thumb {
+            background: #e0dcd0;
+            border-radius: 3px;
+        }
+        .excerpt-item {
+            background: #faf8f3;
+            border-left: 4px solid #d4af37;
+            border-radius: 0 12px 12px 0;
+            padding: 16px 18px 12px;
+        }
+        .excerpt-item p {
+            font-size: 14.5px;
+            line-height: 1.9;
+            color: #444;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+        .excerpt-item-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 4px;
+            margin-top: 10px;
+            padding-top: 8px;
+            border-top: 1px dashed #e8e4dc;
+        }
+        .excerpt-item-actions button {
+            padding: 4px 10px;
+            background: transparent;
+            border: none;
+            border-radius: 6px;
+            color: #999;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: inherit;
+        }
+        .excerpt-item-actions button:hover {
+            background: #efece4;
+            color: #1a1a2e;
+        }
+        .excerpt-item-actions button.del:hover {
+            background: #fdecea;
+            color: #e74c3c;
+        }
+        .add-excerpt-btn {
+            width: 100%;
+            margin-top: 14px;
+            padding: 12px;
+            border: 1px dashed #d8d2c4;
+            border-radius: 12px;
+            background: transparent;
+            color: #8a8677;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: inherit;
+        }
+        .add-excerpt-btn:hover {
+            border-color: #d4af37;
+            color: #1a1a2e;
+            background: #fdfbf5;
+        }
+        .excerpt-empty {
+            text-align: center;
+            padding: 22px;
+            background: #faf8f3;
+            border: 1px dashed #e0dcd0;
+            border-radius: 12px;
+            color: #aaa;
+            font-size: 14px;
+        }
+        .excerpt-editor textarea {
+            width: 100%;
+            min-height: 110px;
+            padding: 14px 16px;
+            border: 1px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 14px;
+            line-height: 1.8;
+            font-family: inherit;
+            color: #333;
+            outline: none;
+            resize: vertical;
+            transition: all 0.2s;
+            background: #fff;
+        }
+        .excerpt-editor textarea:focus {
+            border-color: #d4af37;
+            box-shadow: 0 0 0 3px rgba(212,175,55,0.15);
+        }
+        .excerpt-editor-foot {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 12px;
+        }
+        .excerpt-editor-foot > span {
+            font-size: 12px;
+            color: #aaa;
+        }
+        .excerpt-editor-foot > div {
+            display: flex;
+            gap: 10px;
+        }
+        .btn-save.small, .btn-cancel.small {
+            padding: 9px 20px;
+            font-size: 13px;
+            flex: none;
+        }
+        /* 滚动条美化 */
+        .modal::-webkit-scrollbar { width: 6px; }
+        .modal::-webkit-scrollbar-thumb {
+            background: #ddd;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body>
+    <!-- 顶部导航 -->
+    <nav class="navbar">
+        <div class="brand">
+            <div class="brand-icon">📖</div>
+            <div class="brand-text">
+                <h1>书 迹</h1>
+                <p>BOOK TRACE</p>
+            </div>
+        </div>
+        <div class="user-area">
+            <div class="user-info">你好，<span id="username">-</span></div>
+            <button class="logout-btn" onclick="logout()">退出登录</button>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="page-header">
+            <div class="page-title">
+                <h2>我的书单<span class="book-count" id="book-count">0 本</span></h2>
+                <p>读过的每一本，都值得被记住</p>
+            </div>
+            <button class="add-btn" onclick="openAddModal()">+ 添加新书</button>
+        </div>
+
+        <!-- 空状态 -->
+        <div class="empty" id="empty-state" style="display:none;">
+            <div class="empty-icon">📚</div>
+            <h3>还没有记录任何书</h3>
+            <p>点击右上角"添加新书"，开始记录你的阅读足迹吧</p>
+        </div>
+
+        <!-- 书籍网格 -->
+        <div class="books-grid" id="books-grid"></div>
+    </div>
+
+    <!-- 新增/编辑模态框 -->
+    <div class="modal-overlay" id="book-modal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 id="modal-title">添加新书</h3>
+                <button class="modal-close" onclick="closeModal()">✕</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>书名 *</label>
+                    <input type="text" id="book-title" placeholder="如：百年孤独">
+                </div>
+                <div class="form-group">
+                    <label>作者 *</label>
+                    <input type="text" id="book-author" placeholder="如：马尔克斯">
+                </div>
+                <div class="form-group">
+                    <label>封面（可选）</label>
+                    <div class="poster-section">
+                        <div class="poster-preview" id="poster-preview">📖</div>
+                        <div class="poster-inputs">
+                            <label class="upload-label">
+                                📷 选择图片上传
+                                <input type="file" accept="image/*" id="poster-file" onchange="uploadPoster(this)">
+                            </label>
+                            <div class="or-text">或粘贴图片链接</div>
+                            <input type="text" id="book-poster" placeholder="https://..." oninput="updatePosterPreview()">
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn-cancel" onclick="closeModal()">取消</button>
+                    <button class="btn-save" onclick="saveBook()">保 存</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 书籍详情 + 摘抄 -->
+    <div class="modal-overlay" id="detail-modal">
+        <div class="modal" style="width: 560px;">
+            <div class="modal-header">
+                <h3 id="detail-title">书籍详情</h3>
+                <button class="modal-close" onclick="closeDetailModal()">✕</button>
+            </div>
+            <div class="modal-body">
+                <div class="detail-book">
+                    <div class="detail-poster" id="detail-poster">📖</div>
+                    <div class="detail-meta">
+                        <h4 id="detail-book-title">-</h4>
+                        <p id="detail-book-author">-</p>
+                    </div>
+                </div>
+
+                <div class="excerpt-head">
+                    <span>✒️ 摘 抄</span>
+                    <span class="excerpt-counter" id="excerpt-counter"></span>
+                </div>
+
+                <!-- 摘抄列表 -->
+                <div class="excerpt-list" id="excerpt-list"></div>
+
+                <!-- 空态 -->
+                <div class="excerpt-empty" id="excerpt-empty" style="display:none;">
+                    这本书还没有留下摘抄，写下最打动你的一句吧
+                </div>
+
+                <!-- 编辑态 -->
+                <div class="excerpt-editor" id="excerpt-editor" style="display:none;">
+                    <textarea id="excerpt-input" maxlength="200"
+                        placeholder="写下书中让你难忘的一句话（10-200字）"></textarea>
+                    <div class="excerpt-editor-foot">
+                        <span id="excerpt-len">0 / 200</span>
+                        <div>
+                            <button class="btn-cancel small" onclick="cancelExcerpt()">取消</button>
+                            <button class="btn-save small" onclick="saveExcerpt()">保存</button>
+                        </div>
+                    </div>
+                </div>
+
+                <button class="add-excerpt-btn" id="add-excerpt-btn" onclick="startAddExcerpt()">+ 添加摘抄</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast提示 -->
+    <div class="toast" id="toast"></div>
+
+    <script>
+        const API = "http://127.0.0.1:8000";
+        let userId = null;
+        let isEdit = false;
+        let editBookId = null;
+        let booksCache = [];
+        let detailBook = null;       // 当前详情页书籍
+        let excerpts = [];           // 当前书籍的摘抄列表
+        let editingExcerptId = null; // null 表示新增
+
+        // 初始化：检查登录
+        function init() {
+            userId = localStorage.getItem('user_id');
+            const username = localStorage.getItem('username');
+            if (!userId) {
+                window.location.href = 'login.html';
+                return;
+            }
+            document.getElementById('username').textContent = username || '读者';
+            loadBooks();
+        }
+
+        function logout() {
+            localStorage.removeItem('user_id');
+            localStorage.removeItem('username');
+            window.location.href = 'login.html';
+        }
+
+        // Toast
+        function showToast(msg, type = 'success') {
+            const t = document.getElementById('toast');
+            t.textContent = msg;
+            t.className = 'toast ' + type + ' show';
+            setTimeout(() => { t.className = 'toast'; }, 2200);
+        }
+
+        // 加载书单
+        async function loadBooks() {
+            try {
+                const res = await fetch(`${API}/books?user_id=${userId}`);
+                const data = await res.json();
+                if (res.ok) {
+                    booksCache = data.data || [];
+                    renderBooks(booksCache);
+                } else {
+                    showToast(data.detail || '加载失败', 'error');
+                }
+            } catch (e) {
+                showToast('网络错误', 'error');
+            }
+        }
+
+        function renderBooks(books) {
+            const grid = document.getElementById('books-grid');
+            const empty = document.getElementById('empty-state');
+            const count = document.getElementById('book-count');
+            count.textContent = books.length + ' 本';
+
+            if (books.length === 0) {
+                empty.style.display = 'block';
+                grid.innerHTML = '';
+                return;
+            }
+            empty.style.display = 'none';
+
+            grid.innerHTML = books.map(book => `
+                <div class="book-card" onclick="openDetailModal(${book.id})">
+                    <div class="poster-wrap">
+                        ${book.poster
+                            ? `<img src="${book.poster.startsWith('http') ? book.poster : API + '/' + book.poster}" alt="${book.title}" onerror="this.parentElement.innerHTML='<div class=poster-placeholder>📖</div>'">`
+                            : `<div class="poster-placeholder">📖</div>`}
+                    </div>
+                    <div class="book-info">
+                        <div class="book-title">${escapeHtml(book.title)}</div>
+                        <div class="book-author">${escapeHtml(book.author)}</div>
+                        <div class="card-actions">
+                            <button class="btn-edit" onclick="event.stopPropagation(); openEditModal(${book.id})">✎ 编辑</button>
+                            <button class="btn-delete" onclick="event.stopPropagation(); confirmDelete(${book.id})">🗑 删除</button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function escapeHtml(str) {
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        // 打开新增模态框
+        function openAddModal() {
+            isEdit = false;
+            editBookId = null;
+            document.getElementById('modal-title').textContent = '添加新书';
+            document.getElementById('book-title').value = '';
+            document.getElementById('book-author').value = '';
+            document.getElementById('book-poster').value = '';
+            document.getElementById('poster-file').value = '';
+            document.getElementById('poster-preview').innerHTML = '📖';
+            document.getElementById('book-modal').classList.add('show');
+        }
+
+        // 打开编辑模态框
+        function openEditModal(bookId) {
+            const book = booksCache.find(b => b.id === bookId);
+            if (!book) {
+                showToast('书籍不存在', 'error');
+                return;
+            }
+            isEdit = true;
+            editBookId = bookId;
+            document.getElementById('modal-title').textContent = '编辑书籍';
+            document.getElementById('book-title').value = book.title;
+            document.getElementById('book-author').value = book.author;
+            document.getElementById('book-poster').value = book.poster || '';
+            document.getElementById('poster-file').value = '';
+            updatePosterPreview();
+            document.getElementById('book-modal').classList.add('show');
+        }
+
+        function closeModal() {
+            document.getElementById('book-modal').classList.remove('show');
+        }
+
+        // 更新封面预览
+        function updatePosterPreview() {
+            const url = document.getElementById('book-poster').value.trim();
+            const preview = document.getElementById('poster-preview');
+            if (url) {
+                preview.innerHTML = `<img src="${url.startsWith('http') ? url : API + '/' + url}" onerror="this.parentElement.innerHTML='📖'">`;
+            } else {
+                preview.innerHTML = '📖';
+            }
+        }
+
+        // 上传封面
+        async function uploadPoster(input) {
+            const file = input.files[0];
+            if (!file) return;
+            const formData = new FormData();
+            formData.append('file', file);
+            try {
+                showToast('上传中...', 'success');
+                const res = await fetch(`${API}/upload`, {
+                    method: 'POST',
+                    body: formData
+                });
+                const data = await res.json();
+                if (res.ok) {
+                    document.getElementById('book-poster').value = data.path;
+                    updatePosterPreview();
+                    showToast('上传成功');
+                } else {
+                    showToast('上传失败', 'error');
+                }
+            } catch (e) {
+                showToast('上传失败', 'error');
+            }
+        }
+
+        // 保存（新增或更新）
+        async function saveBook() {
+            const title = document.getElementById('book-title').value.trim();
+            const author = document.getElementById('book-author').value.trim();
+            const poster = document.getElementById('book-poster').value.trim();
+
+            if (!title || !author) {
+                showToast('书名和作者必填', 'error');
+                return;
+            }
+
+            try {
+                let res;
+                if (isEdit) {
+                    res = await fetch(`${API}/book/${editBookId}/update?user_id=${userId}`, {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ title, author, poster })
+                    });
+                } else {
+                    res = await fetch(`${API}/book?user_id=${userId}`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ title, author, poster })
+                    });
+                }
+                const data = await res.json();
+                if (res.ok) {
+                    showToast(isEdit ? '更新成功' : '添加成功');
+                    closeModal();
+                    loadBooks();
+                } else {
+                    showToast(data.detail || '操作失败', 'error');
+                }
+            } catch (e) {
+                showToast('网络错误', 'error');
+            }
+        }
+
+        // 通用确认对话框
+        function showConfirm(title, text, onOk) {
+            const modal = document.createElement('div');
+            modal.className = 'modal-overlay show';
+            modal.innerHTML = `
+                <div class="modal">
+                    <div class="modal-body" style="padding: 32px 28px;">
+                        <div class="confirm-dialog">
+                            <div class="confirm-icon">⚠️</div>
+                            <h4>${title}</h4>
+                            <p>${text}</p>
+                            <div class="modal-footer">
+                                <button class="btn-cancel" id="confirm-cancel">取消</button>
+                                <button class="btn-danger" id="confirm-ok">删除</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+
+            modal.querySelector('#confirm-cancel').onclick = () => modal.remove();
+            modal.querySelector('#confirm-ok').onclick = () => {
+                modal.remove();
+                onOk();
+            };
+        }
+
+        // 删除书籍
+        function confirmDelete(bookId) {
+            showConfirm('确认删除', '删除后无法恢复，确定要删除这本书吗？', () => deleteBook(bookId));
+        }
+
+        async function deleteBook(bookId) {
+            try {
+                const res = await fetch(`${API}/book/${bookId}/delete?user_id=${userId}`, {
+                    method: 'DELETE'
+                });
+                const data = await res.json();
+                if (res.ok) {
+                    showToast('删除成功');
+                    loadBooks();
+                } else {
+                    showToast(data.detail || '删除失败', 'error');
+                }
+            } catch (e) {
+                showToast('网络错误', 'error');
+            }
+        }
+
+        /* ---------------- 书籍详情 & 摘抄 ---------------- */
+
+        function openDetailModal(bookId) {
+            const book = booksCache.find(b => b.id === bookId);
+            if (!book) return;
+            detailBook = book;
+            excerpts = [];
+            editingExcerptId = null;
+
+            document.getElementById('detail-book-title').textContent = book.title;
+            document.getElementById('detail-book-author').textContent = book.author;
+
+            const posterEl = document.getElementById('detail-poster');
+            if (book.poster) {
+                const src = book.poster.startsWith('http') ? book.poster : `${API}/${book.poster}`;
+                posterEl.innerHTML = `<img src="${src}" alt="" onerror="this.parentElement.innerHTML='📖'">`;
+            } else {
+                posterEl.innerHTML = '📖';
+            }
+
+            document.getElementById('excerpt-list').innerHTML = '';
+            document.getElementById('excerpt-empty').style.display = 'none';
+            document.getElementById('excerpt-counter').textContent = '';
+            closeExcerptEditor();
+            document.getElementById('detail-modal').classList.add('show');
+            loadExcerpts(book.id);
+        }
+
+        function closeDetailModal() {
+            document.getElementById('detail-modal').classList.remove('show');
+            detailBook = null;
+            excerpts = [];
+            editingExcerptId = null;
+        }
+
+        // 统一解析接口错误：403 明确提示无权操作
+        function errText(res, data) {
+            if (res.status === 403) return '无权操作，这本书不属于当前用户';
+            if (res.status === 401) return '登录状态已失效，请重新登录';
+            return (data && data.detail) || '操作失败';
+        }
+
+        // 查询摘抄列表
+        async function loadExcerpts(bookId) {
+            try {
+                const res = await fetch(`${API}/book/excerpt?user_id=${userId}&book_id=${bookId}`);
+                const data = await res.json();
+                if (!res.ok) {
+                    showToast(errText(res, data), 'error');
+                    return;
+                }
+                excerpts = data.data || [];
+                // 兼容后端返回单条（对象）或列表（数组）两种格式
+                if (!Array.isArray(excerpts)) {
+                    excerpts = excerpts ? [excerpts] : [];
+                }
+                renderExcerpts();
+            } catch (e) {
+                showToast('网络错误', 'error');
+            }
+        }
+
+        // 渲染摘抄列表
+        function renderExcerpts() {
+            const list = document.getElementById('excerpt-list');
+            const emptyEl = document.getElementById('excerpt-empty');
+            const counter = document.getElementById('excerpt-counter');
+
+            counter.textContent = excerpts.length ? `${excerpts.length} 条` : '未记录';
+
+            if (!excerpts.length) {
+                list.innerHTML = '';
+                emptyEl.style.display = 'block';
+            } else {
+                emptyEl.style.display = 'none';
+                list.innerHTML = excerpts.map(item => `
+                    <div class="excerpt-item">
+                        <p>${escapeHtml(item.content)}</p>
+                        <div class="excerpt-item-actions">
+                            <button onclick="startEditExcerpt(${item.id})">✎ 编辑</button>
+                            <button class="del" onclick="deleteExcerpt(${item.id})">🗑 删除</button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+        }
+
+        // 新增摘抄
+        function startAddExcerpt() {
+            editingExcerptId = null;
+            openExcerptEditor('');
+        }
+
+        // 编辑摘抄
+        function startEditExcerpt(excerptId) {
+            const item = excerpts.find(e => e.id === excerptId);
+            if (!item) return;
+            editingExcerptId = excerptId;
+            openExcerptEditor(item.content);
+        }
+
+        function openExcerptEditor(value) {
+            document.getElementById('excerpt-empty').style.display = 'none';
+            document.getElementById('add-excerpt-btn').style.display = 'none';
+            document.getElementById('excerpt-editor').style.display = 'block';
+            const input = document.getElementById('excerpt-input');
+            input.value = value;
+            updateExcerptLen();
+            input.focus();
+        }
+
+        function closeExcerptEditor() {
+            document.getElementById('excerpt-editor').style.display = 'none';
+            document.getElementById('add-excerpt-btn').style.display = 'block';
+            if (!excerpts.length) {
+                document.getElementById('excerpt-empty').style.display = 'block';
+            }
+        }
+
+        function cancelExcerpt() {
+            editingExcerptId = null;
+            closeExcerptEditor();
+        }
+
+        function updateExcerptLen() {
+            const len = document.getElementById('excerpt-input').value.length;
+            document.getElementById('excerpt-len').textContent = `${len} / 200`;
+        }
+
+        document.getElementById('excerpt-input').addEventListener('input', updateExcerptLen);
+
+        // 保存摘抄：编辑走 PUT，新增走 POST
+        async function saveExcerpt() {
+            if (!detailBook) return;
+            const content = document.getElementById('excerpt-input').value.trim();
+            if (content.length < 10) {
+                showToast('摘抄至少 10 个字', 'error');
+                return;
+            }
+            if (content.length > 200) {
+                showToast('摘抄不能超过 200 个字', 'error');
+                return;
+            }
+            try {
+                let res;
+                if (editingExcerptId) {
+                    res = await fetch(
+                        `${API}/book/excerpt/${editingExcerptId}/update?user_id=${userId}&book_id=${detailBook.id}`,
+                        {
+                            method: 'PUT',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ content })
+                        }
+                    );
+                } else {
+                    res = await fetch(
+                        `${API}/book/excerpt?user_id=${userId}&book_id=${detailBook.id}`,
+                        {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ content })
+                        }
+                    );
+                }
+                const data = await res.json();
+                if (!res.ok) {
+                    showToast(errText(res, data), 'error');
+                    return;
+                }
+                showToast(editingExcerptId ? '摘抄已更新' : '摘抄已保存');
+                editingExcerptId = null;
+                closeExcerptEditor();
+                await loadExcerpts(detailBook.id);
+            } catch (e) {
+                showToast('网络错误', 'error');
+            }
+        }
+
+        // 删除摘抄
+        function deleteExcerpt(excerptId) {
+            if (!detailBook) return;
+            const bookId = detailBook.id;
+            showConfirm('确认删除摘抄', '删除后无法恢复，确定删除这条摘抄吗？', async () => {
+                try {
+                    const res = await fetch(
+                        `${API}/book/excerpt/${excerptId}/delete?user_id=${userId}&book_id=${bookId}`,
+                        { method: 'DELETE' }
+                    );
+                    const data = await res.json();
+                    if (res.ok) {
+                        showToast('摘抄已删除');
+                        await loadExcerpts(bookId);
+                    } else {
+                        showToast(errText(res, data), 'error');
+                    }
+                } catch (e) {
+                    showToast('网络错误', 'error');
+                }
+            });
+        }
+
+        // 点击遮罩关闭对应模态框
+        document.addEventListener('click', (e) => {
+            if (e.target.id === 'book-modal') {
+                closeModal();
+            } else if (e.target.id === 'detail-modal') {
+                closeDetailModal();
+            } else if (e.target.classList.contains('modal-overlay') && !e.target.id) {
+                e.target.remove();   // 动态确认框
+            }
+        });
+
+        init();
+    </script>
+</body>
+</html>
